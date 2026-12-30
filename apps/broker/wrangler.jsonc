@@ -23,7 +23,7 @@
     "PUBLIC_BASE_URL": "https://bouncer.bbthorson.workers.dev",
     "BROKER_DID": "did:web:bouncer.bbthorson.workers.dev",
     // Comma-separated app DIDs allowed on the app-to-service plane. Empty = fail closed.
-    "ALLOWED_CALLER_DIDS": "",
+    "ALLOWED_CALLER_DIDS": "did:web:switchboard.bbthorson.workers.dev",
     // JSON map of app DID -> exclusive list namespace (e.g. {"did:web:kinship.app":"kinship"}).
     "NAMESPACE_WRITERS": "{}",
     "PUSH_PROVIDER": "noop"
