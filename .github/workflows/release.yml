@@ -53,19 +53,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: phonicfactory/.github/actions/setup-node@v1
         with:
-          node-version-file: .nvmrc
-          cache: npm
           registry-url: https://registry.npmjs.org
-
-      # setup-node ignores `packageManager`, and Node 26 bundles npm 11.
-      - name: Use the pinned npm
-        run: |
-          set -euo pipefail
-          WANT="$(node -p "require('./package.json').packageManager" | sed 's/^npm@//; s/+.*//')"
-          if [ "$(npm --version)" != "$WANT" ]; then npm install -g "npm@$WANT"; fi
-          npm --version
 
       - run: npm ci
       - run: npm run build
