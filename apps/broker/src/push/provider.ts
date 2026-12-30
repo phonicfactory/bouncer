@@ -1,4 +1,4 @@
-import type { DevicePlatform, PushPayload } from '@bbthorson/bouncer-shared';
+import type { DevicePlatform, PushPayload } from '@phonicfactory/bouncer-shared';
 
 export interface PushMessage {
   to: {

@@ -13,7 +13,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build -w @bbthorson/bouncer-shared && npm run build -w @bbthorson/bouncer-client",
+    "build": "npm run build -w @phonicfactory/bouncer-shared && npm run build -w @phonicfactory/bouncer-client",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "dev:broker": "npm run dev -w @bouncer/broker"

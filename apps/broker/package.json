@@ -9,8 +9,8 @@
     "db:migrate:local": "wrangler d1 migrations apply bouncer --local"
   },
   "dependencies": {
-    "@bbthorson/atproto-cf-auth": "^0.10.0",
-    "@bbthorson/bouncer-shared": "*",
+    "@phonicfactory/atproto-cf-auth": "^0.10.0",
+    "@phonicfactory/bouncer-shared": "*",
     "hono": "^4.13.16",
     "zod": "^4.0.0"
   },

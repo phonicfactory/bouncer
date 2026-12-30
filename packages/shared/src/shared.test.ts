@@ -22,8 +22,8 @@ const BOB = 'did:plc:bob1234567890abcdef123456';
 const SPACE = `at:space/${ALICE}/dev.antiphony.space.voice/3kvoice`;
 
 describe('nsid', () => {
-  it('uses org.phonicfactory.bouncer.* root for all Bouncer methods', () => {
-    expect(BOUNCER_NS).toBe('org.phonicfactory.bouncer');
+  it('uses com.phonicfactory.bouncer.* root for all Bouncer methods', () => {
+    expect(BOUNCER_NS).toBe('com.phonicfactory.bouncer');
     for (const method of Object.values(BOUNCER_METHOD)) {
       expect(method.startsWith(`${BOUNCER_NS}.`)).toBe(true);
     }

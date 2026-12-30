@@ -1,4 +1,4 @@
-import { BOUNCER_METHOD } from '@bbthorson/bouncer-shared';
+import { BOUNCER_METHOD } from '@phonicfactory/bouncer-shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
   BouncerClient,

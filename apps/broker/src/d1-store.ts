@@ -17,7 +17,7 @@ import {
   StoredSpacePolicySchema,
   type WebhookWatchSummary,
   WebhookWatchSummarySchema,
-} from '@bbthorson/bouncer-shared';
+} from '@phonicfactory/bouncer-shared';
 import { z } from 'zod';
 import type { AllowlistQuery, BouncerStore, PendingRequest, Watch, WebhookWatch } from './store';
 

@@ -48,7 +48,7 @@ import {
   UnwatchSpacesResponseSchema,
   type WatchSpacesResponse,
   WatchSpacesResponseSchema,
-} from '@bbthorson/bouncer-shared';
+} from '@phonicfactory/bouncer-shared';
 import type { z } from 'zod';
 import { BouncerError, type BouncerRequestInit, type BouncerTransport, parseXrpcError } from './transport';
 

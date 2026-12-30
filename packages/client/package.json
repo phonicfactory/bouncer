@@ -1,11 +1,11 @@
 {
-  "name": "@bbthorson/bouncer-client",
+  "name": "@phonicfactory/bouncer-client",
   "version": "0.1.0",
   "description": "Typed, framework-free XRPC client for Bouncer with atproto-proxy, direct getServiceAuth, and server service-auth transports.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bbthorson/bouncer.git",
+    "url": "git+https://github.com/phonicfactory/bouncer.git",
     "directory": "packages/client"
   },
   "type": "module",
@@ -37,7 +37,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@bbthorson/bouncer-shared": "^0.1.0"
+    "@phonicfactory/bouncer-shared": "^0.1.0"
   },
   "peerDependencies": {
     "zod": "^4.0.0"

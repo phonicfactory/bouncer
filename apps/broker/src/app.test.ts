@@ -1,4 +1,4 @@
-import { ATPROTO_METHOD, BOUNCER_METHOD } from '@bbthorson/bouncer-shared';
+import { ATPROTO_METHOD, BOUNCER_METHOD } from '@phonicfactory/bouncer-shared';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from './app';
 import { MemoryStore } from './store';

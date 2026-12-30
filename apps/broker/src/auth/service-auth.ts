@@ -6,11 +6,11 @@ import {
   type AuthStore,
   type ReplayGuard,
   type ServiceAuthFailure,
-} from '@bbthorson/atproto-cf-auth/service-auth';
+} from '@phonicfactory/atproto-cf-auth/service-auth';
 import type { DidResolver } from './did-resolver';
 
 /**
- * Thin Bouncer adapter over `@bbthorson/atproto-cf-auth/service-auth`.
+ * Thin Bouncer adapter over `@phonicfactory/atproto-cf-auth/service-auth`.
  *
  * Imports strictly from the `/service-auth` subpath so OAuth dependencies
  * stay out of the Worker bundle.

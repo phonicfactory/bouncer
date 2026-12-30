@@ -3,7 +3,7 @@ import { defineConfig, type UserConfig } from 'tsdown';
 const common: UserConfig = {
   entry: ['src/index.ts'],
   deps: {
-    neverBundle: ['@bbthorson/bouncer-shared', /^@bbthorson\/bouncer-shared\//, 'zod'],
+    neverBundle: ['@phonicfactory/bouncer-shared', /^@phonicfactory\/bouncer-shared\//, 'zod'],
   },
   dts: true,
   sourcemap: false,

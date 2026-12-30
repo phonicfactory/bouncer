@@ -6,13 +6,13 @@ Bouncer is a neutral, shared infrastructure service in the Phonic Factory stack.
 
 ## Layout
 
-- `packages/shared` (`@bbthorson/bouncer-shared`) — Centralized `org.phonicfactory.bouncer.*` NSIDs, Zod schemas, and pure `evaluateSpacePolicy`.
-- `packages/client` (`@bbthorson/bouncer-client`) — Typed XRPC client with `atproto-proxy`, direct `getServiceAuth`, and server-side `service-auth` transports.
+- `packages/shared` (`@phonicfactory/bouncer-shared`) — Centralized `com.phonicfactory.bouncer.*` NSIDs, Zod schemas, and pure `evaluateSpacePolicy`.
+- `packages/client` (`@phonicfactory/bouncer-client`) — Typed XRPC client with `atproto-proxy`, direct `getServiceAuth`, and server-side `service-auth` transports.
 - `apps/broker` (`@bouncer/broker`) — Cloudflare Worker + D1 adapter implementing dual auth planes, namespace-isolated `did_lists`, composable `pair`/`list`/`allowlist` Space policies, mobile push watches, and content-free HTTPS webhook fan-out.
 
 ## Auth Planes
 
-1. **User / PDS plane** — Protocol-verified DID via `@bbthorson/atproto-cf-auth/service-auth` (no static allowlist).
+1. **User / PDS plane** — Protocol-verified DID via `@phonicfactory/atproto-cf-auth/service-auth` (no static allowlist).
    - Used for PDS `com.atproto.managedspace.checkAccess` (`iss === spaceAuthority`), owner policy management, device watches, invites, and owner-scoped `did_lists` writes.
 2. **App-to-service plane** — Static DID allowlist (`ALLOWED_CALLER_DIDS`, **fail-closed** when empty or unset).
    - Used for `registerWebhookWatch`, `unregisterWebhookWatch`, `listWebhookWatches`, `checkListMembership`, and cross-app `syncList` / `deleteList` (restricted strictly to each app DID's assigned namespace in `NAMESPACE_WRITERS`).

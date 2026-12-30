@@ -108,7 +108,7 @@ export interface ServiceAuthTransportOptions {
 
 /**
  * Server / Worker transport using an app's DID-signed `service-auth` hook
- * (e.g., `@bbthorson/atproto-cf-auth/service-auth`).
+ * (e.g., `@phonicfactory/atproto-cf-auth/service-auth`).
  */
 export function createServiceAuthBouncerTransport(opts: ServiceAuthTransportOptions): BouncerTransport {
   const base = opts.baseUrl.replace(/\/+$/, '');

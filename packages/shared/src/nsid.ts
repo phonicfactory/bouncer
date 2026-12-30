@@ -2,7 +2,7 @@
  * Centralized NSID registry for Bouncer.
  * Every XRPC method path and service-auth `lxm` claim originates here.
  */
-export const BOUNCER_NS = 'org.phonicfactory.bouncer';
+export const BOUNCER_NS = 'com.phonicfactory.bouncer';
 
 /** Service identifier advertised in `/.well-known/did.json` (`<did>#bouncer`). */
 export const BOUNCER_SERVICE_ID = 'bouncer';

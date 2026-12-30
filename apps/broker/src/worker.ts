@@ -1,4 +1,4 @@
-import { D1ReplayGuard } from '@bbthorson/atproto-cf-auth/service-auth';
+import { D1ReplayGuard } from '@phonicfactory/atproto-cf-auth/service-auth';
 import { BOUNCER_SERVICE_ID, createApp } from './app';
 import { createServiceAuthVerifier, parseAllowedCallerDids, parseNamespaceWriters } from './auth/service-auth';
 import { D1Store } from './d1-store';
