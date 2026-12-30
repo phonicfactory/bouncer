@@ -34,6 +34,16 @@ export const AllowlistSpacePolicySchema = z.object({
     .max(MAX_LIST_MEMBERS)
     .transform((dids) => [...new Set(dids)]),
   allowWrite: z.boolean().default(false),
+  /**
+   * Who may write, when that isn't the same people who may read. Then `dids`
+   * says only who reads, and `allowWrite` is ignored: a DID in `writerDids`
+   * alone writes without reading. Empty means nobody writes.
+   */
+  writerDids: z
+    .array(DidSchema)
+    .max(MAX_LIST_MEMBERS)
+    .transform((dids) => [...new Set(dids)])
+    .optional(),
 });
 
 export const SpacePolicySchema = z.discriminatedUnion('kind', [
@@ -77,7 +87,8 @@ export type ListSpacePoliciesResponse = z.infer<typeof ListSpacePoliciesResponse
  * Pure policy evaluator for `com.atproto.managedspace.checkAccess`.
  * - `pair`: grants access iff `requesterDid === policy.peerDid`.
  * - `list`: grants access iff `memberListKeys` contains at least one key in `policy.listKeys`.
- * - `allowlist`: grants access iff `requesterDid` is in `policy.dids`.
+ * - `allowlist`: grants access iff `requesterDid` is in `policy.dids`. With
+ *   `writerDids`, those DIDs write and `dids` read, each decided on its own.
  */
 export function evaluateSpacePolicy(
   policy: SpacePolicy,
@@ -93,6 +104,9 @@ export function evaluateSpacePolicy(
     if (!memberListKeys) return { read: false, write: false };
     const matched = policy.listKeys.some((key) => memberListKeys.has(key));
     return matched ? { read: true, write: policy.allowWrite } : { read: false, write: false };
+  }
+  if (policy.writerDids) {
+    return { read: policy.dids.includes(requesterDid), write: policy.writerDids.includes(requesterDid) };
   }
   return policy.dids.includes(requesterDid)
     ? { read: true, write: policy.allowWrite }

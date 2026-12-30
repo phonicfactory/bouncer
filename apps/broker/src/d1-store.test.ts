@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +7,11 @@ import { D1Store } from './d1-store';
 import { hashToken } from './tokens';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const migrationSql = readFileSync(join(here, '../migrations/0001_init.sql'), 'utf8');
+const migrations = join(here, '../migrations');
+const migrationSql = readdirSync(migrations)
+  .sort()
+  .map((file) => readFileSync(join(migrations, file), 'utf8'))
+  .join('\n');
 
 function toSqlInput(value: unknown): SQLInputValue {
   if (
@@ -181,5 +185,16 @@ describe('D1Store (node:sqlite)', () => {
       allowWrite: false,
       updatedAt: now,
     });
+  });
+
+  it('persists who may write apart from who may read, and forgets it when the policy no longer says', async () => {
+    const store = new D1Store(createSqliteD1());
+    const policy = { kind: 'allowlist' as const, spaceRef: SPACE, dids: [BOB], allowWrite: false };
+    for (const writerDids of [[CAROL], []]) {
+      await store.putSpacePolicy(ALICE, { ...policy, writerDids }, 1);
+      expect(await store.getSpacePolicy(ALICE, SPACE)).toEqual({ ...policy, writerDids, ownerDid: ALICE, updatedAt: 1 });
+    }
+    await store.putSpacePolicy(ALICE, policy, 2);
+    expect(await store.listSpacePolicies(ALICE)).toEqual([{ ...policy, ownerDid: ALICE, updatedAt: 2 }]);
   });
 });

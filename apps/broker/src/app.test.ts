@@ -23,6 +23,7 @@ const xrpc = (method: string, params?: Record<string, string>) =>
 function makeApp(opts: {
   allowedCallerDids?: ReadonlySet<string>;
   namespaceWriters?: ReadonlyMap<string, string>;
+  spacePolicyWriters?: ReadonlyMap<string, string>;
   fetchImpl?: typeof fetch;
   now?: () => number;
 } = {}) {
@@ -36,6 +37,7 @@ function makeApp(opts: {
     verifyCaller: async (req) => req.headers.get('x-test-did'),
     allowedCallerDids: opts.allowedCallerDids ?? new Set([KINSHIP_APP, VOXPOP_APP]),
     namespaceWriters: opts.namespaceWriters ?? new Map([[KINSHIP_APP, 'kinship'], [VOXPOP_APP, 'voxpop']]),
+    ...(opts.spacePolicyWriters ? { spacePolicyWriters: opts.spacePolicyWriters } : {}),
     webhookDispatcher,
     publicBaseUrl: 'https://bouncer.example',
     brokerDid: 'did:web:bouncer.example',
@@ -195,6 +197,46 @@ describe('Bouncer app', () => {
       headers: { 'x-test-did': ALICE },
     });
     expect(await bobAllow.json()).toEqual({ read: true, write: false });
+  });
+
+  describe('policies an app sets for its own kind of space', () => {
+    const TABLE_APP = 'did:web:table.example';
+    const TABLE = `at:space/${ALICE}/com.table.space.campaign/one`;
+    const policy = (spaceRef: string) => ({ kind: 'allowlist', spaceRef, dids: [TABLE_APP], writerDids: [BOB] });
+    const put = (app: ReturnType<typeof makeApp>['app'], spaceRef: string, did: string) =>
+      app.request(xrpc(BOUNCER_METHOD.putSpacePolicy), jsonReq('POST', policy(spaceRef), did));
+    const access = async (app: ReturnType<typeof makeApp>['app'], repo: string) =>
+      (await app.request(xrpc(ATPROTO_METHOD.checkAccess, { space: TABLE, repo }), { headers: { 'x-test-did': ALICE } })).json();
+    const granted = () => makeApp({ spacePolicyWriters: new Map([[TABLE_APP, 'com.table.space']]) });
+
+    it('lets it in somebody else\'s account, and answers their space host with it', async () => {
+      const { app, store } = granted();
+      expect((await put(app, TABLE, TABLE_APP)).status).toBe(200);
+      expect((await store.getSpacePolicy(ALICE, TABLE))?.ownerDid).toBe(ALICE);
+      expect(await access(app, BOB)).toEqual({ read: false, write: true });
+      expect(await access(app, TABLE_APP)).toEqual({ read: true, write: false });
+      expect(await access(app, CAROL)).toEqual({ read: false, write: false });
+
+      const gone = await app.request(xrpc(BOUNCER_METHOD.deleteSpacePolicy), jsonReq('POST', { spaceRef: TABLE }, TABLE_APP));
+      expect(await gone.json()).toEqual({ deleted: true });
+      expect(await access(app, BOB)).toEqual({ read: false, write: false });
+    });
+
+    it('refuses any other kind of space, and any other app', async () => {
+      const { app } = granted();
+      expect((await put(app, SPACE, TABLE_APP)).status).toBe(403);
+      // The prefix is whole NSID segments: this isn't under com.table.space.
+      expect((await put(app, `at:space/${ALICE}/com.table.spaceship/one`, TABLE_APP)).status).toBe(403);
+      expect((await put(app, TABLE, ROGUE_APP)).status).toBe(403);
+      // On the app plane, but never given a kind of space.
+      expect((await put(app, TABLE, KINSHIP_APP)).status).toBe(403);
+      const del = await app.request(xrpc(BOUNCER_METHOD.deleteSpacePolicy), jsonReq('POST', { spaceRef: TABLE }, ROGUE_APP));
+      expect(del.status).toBe(403);
+    });
+
+    it('refuses every app when none is configured', async () => {
+      expect((await put(makeApp().app, TABLE, TABLE_APP)).status).toBe(403);
+    });
   });
 
   it('registers server webhook watches and fans out content-free { spaceRef, rev } pings', async () => {
