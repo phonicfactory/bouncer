@@ -1,23 +1,14 @@
 name: CI
 
+# deploy.yml waits for this workflow by name, so keep it called "CI".
 on:
   push:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm run typecheck
-      - run: npm test
-      - name: Dry-run Worker bundle
-        working-directory: apps/broker
-        run: npx wrangler deploy --dry-run
+  ci:
+    uses: phonicfactory/.github/.github/workflows/verify.yml@v1

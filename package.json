@@ -12,10 +12,13 @@
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "npm@12.2.3",
   "scripts": {
     "build": "npm run build -w @phonicfactory/bouncer-shared && npm run build -w @phonicfactory/bouncer-client",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
+    "check:bundle": "npm run check:bundle -w @bouncer/broker",
+    "verify": "npm run build && npm run typecheck && npm test && npm run check:bundle",
     "dev:broker": "npm run dev -w @bouncer/broker"
   },
   "devDependencies": {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
+    "check:bundle": "wrangler deploy --dry-run",
     "db:migrate:local": "wrangler d1 migrations apply bouncer --local"
   },
   "dependencies": {
