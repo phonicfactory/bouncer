@@ -17,6 +17,18 @@ Bouncer is a neutral, shared infrastructure service in the Phonic Factory stack.
 2. **App-to-service plane** — Static DID allowlist (`ALLOWED_CALLER_DIDS`, **fail-closed** when empty or unset).
    - Used for `registerWebhookWatch`, `unregisterWebhookWatch`, `listWebhookWatches`, `checkListMembership`, and cross-app `syncList` / `deleteList` (restricted strictly to each app DID's assigned namespace in `NAMESPACE_WRITERS`).
 
+## Space policies
+
+A space that names Bouncer as its managing app (`<BROKER_DID>#bouncer`) is opened by its policy: `pair`, `list` or `allowlist`. Everyone a policy matches may read, and `allowWrite` says whether they may all write too.
+
+When the people who write aren't the people who read, give an `allowlist` policy `writerDids`. Then `dids` is only who reads, and someone in `writerDids` alone can write without reading:
+
+```json
+{ "kind": "allowlist", "spaceRef": "at:space/…", "dids": ["did:web:app.example"], "writerDids": ["did:plc:player"] }
+```
+
+A policy is set by the space's authority. An app in `SPACE_POLICY_WRITERS` may also set and delete policies in anyone's account, but only for spaces whose type is under the prefix it was given (Bardcast: `app.bardcast.space`). Unset means no app may.
+
 ## Namespaced DID Lists
 
 Lists use `<namespace>:<name>` keys (e.g., `kinship:support`, `voxpop:vip-callers`, `bardcast:patrons`, `dialer:bypass-dnd`).

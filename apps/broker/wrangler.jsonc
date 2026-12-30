@@ -26,6 +26,8 @@
     "ALLOWED_CALLER_DIDS": "did:web:switchboard.bbthorson.workers.dev",
     // JSON map of app DID -> exclusive list namespace (e.g. {"did:web:kinship.app":"kinship"}).
     "NAMESPACE_WRITERS": "{}",
+    // JSON map of app DID -> the space type prefix whose policies it may set in anyone's account.
+    "SPACE_POLICY_WRITERS": "{\"did:web:bardcast.app\":\"app.bardcast.space\"}",
     "PUSH_PROVIDER": "noop"
   },
   // Sweeps expired service-auth token ids, old revocations, and expired webhooks.

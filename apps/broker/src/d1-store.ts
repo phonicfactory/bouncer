@@ -53,6 +53,7 @@ const PolicyRow = z.object({
   peer_did: z.string().nullable(),
   list_keys: z.string().nullable(),
   allowlist_dids: z.string().nullable(),
+  writer_dids: z.string().nullable(),
   allow_write: z.number(),
   updated_at: z.number(),
 });
@@ -107,6 +108,7 @@ function toPolicy(row: unknown): StoredSpacePolicy {
     spaceRef: r.space_ref,
     dids: r.allowlist_dids ? stringArray(r.allowlist_dids) : [],
     allowWrite: r.allow_write === 1,
+    ...(r.writer_dids !== null ? { writerDids: stringArray(r.writer_dids) } : {}),
     updatedAt: r.updated_at,
   });
 }
@@ -465,20 +467,22 @@ export class D1Store implements BouncerStore {
     const peerDid = policy.kind === 'pair' ? policy.peerDid : null;
     const listKeys = policy.kind === 'list' ? JSON.stringify(policy.listKeys) : null;
     const allowlistDids = policy.kind === 'allowlist' ? JSON.stringify(policy.dids) : null;
+    const writerDids = policy.kind === 'allowlist' && policy.writerDids ? JSON.stringify(policy.writerDids) : null;
     const allowWrite = policy.allowWrite ? 1 : 0;
     await this.db
       .prepare(
-        `INSERT INTO space_policies (owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, allow_write, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO space_policies (owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, writer_dids, allow_write, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (owner_did, space_ref) DO UPDATE SET
            kind = excluded.kind,
            peer_did = excluded.peer_did,
            list_keys = excluded.list_keys,
            allowlist_dids = excluded.allowlist_dids,
+           writer_dids = excluded.writer_dids,
            allow_write = excluded.allow_write,
            updated_at = excluded.updated_at`,
       )
-      .bind(ownerDid, policy.spaceRef, policy.kind, peerDid, listKeys, allowlistDids, allowWrite, now)
+      .bind(ownerDid, policy.spaceRef, policy.kind, peerDid, listKeys, allowlistDids, writerDids, allowWrite, now)
       .run();
     return { ...policy, ownerDid, updatedAt: now };
   }
@@ -486,7 +490,7 @@ export class D1Store implements BouncerStore {
   async getSpacePolicy(ownerDid: string, spaceRef: string): Promise<StoredSpacePolicy | null> {
     const row = await this.db
       .prepare(
-        'SELECT owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, allow_write, updated_at FROM space_policies WHERE owner_did = ? AND space_ref = ?',
+        'SELECT owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, writer_dids, allow_write, updated_at FROM space_policies WHERE owner_did = ? AND space_ref = ?',
       )
       .bind(ownerDid, spaceRef)
       .first();
@@ -504,7 +508,7 @@ export class D1Store implements BouncerStore {
   async listSpacePolicies(ownerDid: string): Promise<StoredSpacePolicy[]> {
     const { results } = await this.db
       .prepare(
-        'SELECT owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, allow_write, updated_at FROM space_policies WHERE owner_did = ? ORDER BY space_ref ASC',
+        'SELECT owner_did, space_ref, kind, peer_did, list_keys, allowlist_dids, writer_dids, allow_write, updated_at FROM space_policies WHERE owner_did = ? ORDER BY space_ref ASC',
       )
       .bind(ownerDid)
       .all();

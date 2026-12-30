@@ -79,16 +79,16 @@ export function parseAllowedCallerDids(raw: string | undefined): ReadonlySet<str
   );
 }
 
-/** Parses JSON map of `{ "<appDid>": "<namespace>" }`. Invalid/empty yields empty map (fail closed). */
-export function parseNamespaceWriters(raw: string | undefined): ReadonlyMap<string, string> {
+/** Parses JSON map of `{ "<appDid>": "<grant>" }`: a list namespace, or a space type prefix. Invalid/empty yields empty map (fail closed). */
+export function parseGrants(raw: string | undefined): ReadonlyMap<string, string> {
   if (!raw) return new Map();
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return new Map();
     const map = new Map<string, string>();
-    for (const [did, ns] of Object.entries(parsed)) {
-      if (typeof ns === 'string' && did.trim().length > 0 && ns.trim().length > 0) {
-        map.set(did.trim(), ns.trim());
+    for (const [did, grant] of Object.entries(parsed)) {
+      if (typeof grant === 'string' && did.trim().length > 0 && grant.trim().length > 0) {
+        map.set(did.trim(), grant.trim());
       }
     }
     return map;

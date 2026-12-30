@@ -55,6 +55,8 @@ export interface AppDeps {
   allowedCallerDids: ReadonlySet<string>;
   /** Exclusive list namespace granted to each app DID for cross-owner writes. */
   namespaceWriters: ReadonlyMap<string, string>;
+  /** App DID -> the space type prefix whose policies it may set in anyone's account. Unset fails closed. */
+  spacePolicyWriters?: ReadonlyMap<string, string>;
   notify?: IssuerNotifier;
   pushChange?: ChangePusher;
   webhookDispatcher?: WebhookDispatcher;
@@ -132,6 +134,19 @@ export function createApp(deps: AppDeps) {
       };
     }
     return { ok: true };
+  };
+
+  /**
+   * A space's authority sets its policy. So may the app the space's type belongs
+   * to: people join and leave while the authority is away. It can't touch a
+   * space of any other type.
+   */
+  const maySetPolicy = (callerDid: string, spaceRef: string): boolean => {
+    const space = parseSpaceRef(spaceRef);
+    if (!space) return false;
+    if (space.authority === callerDid) return true;
+    const prefix = deps.spacePolicyWriters?.get(callerDid);
+    return prefix !== undefined && (space.type === prefix || space.type.startsWith(`${prefix}.`));
   };
 
   app.get('/health', (c) => ok(c, { ok: true }));
@@ -410,13 +425,13 @@ export function createApp(deps: AppDeps) {
     return c.json({ items: await deps.store.listWebhookWatches(c.get('did')) });
   });
 
-  // --- Composable Space access policies (user plane) ---
+  // --- Composable Space access policies (user plane, or the app the space's type belongs to) ---
 
   app.post(`/xrpc/${BOUNCER_METHOD.putSpacePolicy}`, requireXrpcDid(BOUNCER_METHOD.putSpacePolicy), async (c) => {
     const body = PutSpacePolicySchema.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return xrpcFail(c, 400, 'InvalidRequest', body.error.message);
-    const ownerDid = c.get('did');
-    if (parseSpaceRef(body.data.spaceRef)?.authority !== ownerDid) {
+    const ownerDid = parseSpaceRef(body.data.spaceRef)?.authority;
+    if (!ownerDid || !maySetPolicy(c.get('did'), body.data.spaceRef)) {
       return xrpcFail(c, 403, 'NotSpaceAuthority', 'you can only configure policies for your own spaces');
     }
     if (body.data.kind === 'pair' && body.data.peerDid === ownerDid) {
@@ -429,8 +444,8 @@ export function createApp(deps: AppDeps) {
   app.post(`/xrpc/${BOUNCER_METHOD.deleteSpacePolicy}`, requireXrpcDid(BOUNCER_METHOD.deleteSpacePolicy), async (c) => {
     const body = DeleteSpacePolicySchema.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return xrpcFail(c, 400, 'InvalidRequest', body.error.message);
-    const ownerDid = c.get('did');
-    if (parseSpaceRef(body.data.spaceRef)?.authority !== ownerDid) {
+    const ownerDid = parseSpaceRef(body.data.spaceRef)?.authority;
+    if (!ownerDid || !maySetPolicy(c.get('did'), body.data.spaceRef)) {
       return xrpcFail(c, 403, 'NotSpaceAuthority', 'you can only delete policies for your own spaces');
     }
     const deleted = await deps.store.deleteSpacePolicy(ownerDid, body.data.spaceRef);

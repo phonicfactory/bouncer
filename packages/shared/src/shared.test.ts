@@ -106,6 +106,17 @@ describe('policy', () => {
     expect(evaluateSpacePolicy(policy, BOB)).toEqual({ read: true, write: true });
     expect(evaluateSpacePolicy(policy, ALICE)).toEqual({ read: false, write: false });
   });
+
+  it('decides reading and writing separately when an allowlist names its writers', () => {
+    const base = { kind: 'allowlist', spaceRef: SPACE, dids: [ALICE], allowWrite: true };
+    const policy = SpacePolicySchema.parse({ ...base, writerDids: [BOB, BOB] });
+    expect(policy.kind === 'allowlist' && policy.writerDids).toEqual([BOB]);
+    expect(evaluateSpacePolicy(policy, BOB)).toEqual({ read: false, write: true });
+    // allowWrite doesn't give readers a way round the list.
+    expect(evaluateSpacePolicy(policy, ALICE)).toEqual({ read: true, write: false });
+    expect(evaluateSpacePolicy(policy, 'did:plc:nobody')).toEqual({ read: false, write: false });
+    expect(evaluateSpacePolicy(SpacePolicySchema.parse({ ...base, writerDids: [] }), ALICE)).toEqual({ read: true, write: false });
+  });
 });
 
 describe('watch & allowlist cursors', () => {

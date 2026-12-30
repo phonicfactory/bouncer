@@ -1,6 +1,6 @@
 import { D1ReplayGuard } from '@phonicfactory/atproto-cf-auth/service-auth';
 import { BOUNCER_SERVICE_ID, createApp } from './app';
-import { createServiceAuthVerifier, parseAllowedCallerDids, parseNamespaceWriters } from './auth/service-auth';
+import { createServiceAuthVerifier, parseAllowedCallerDids, parseGrants } from './auth/service-auth';
 import { D1Store } from './d1-store';
 import { createPushDispatcher } from './push/dispatcher';
 import { ExpoPushProvider } from './push/expo';
@@ -15,6 +15,8 @@ export interface Env {
   ALLOWED_CALLER_DIDS?: string;
   /** JSON map of `{ "<appDid>": "<namespace>" }` for cross-owner `did_lists` writes. */
   NAMESPACE_WRITERS?: string;
+  /** JSON map of `{ "<appDid>": "<space type prefix>" }` for policies on spaces of that type in anyone's account. */
+  SPACE_POLICY_WRITERS?: string;
   PUSH_PROVIDER?: string;
   EXPO_PUSH_ACCESS_TOKEN?: string;
   EXPO_PUSH_ENDPOINT?: string;
@@ -42,7 +44,8 @@ export default {
     const app = createApp({
       store,
       allowedCallerDids: parseAllowedCallerDids(env.ALLOWED_CALLER_DIDS),
-      namespaceWriters: parseNamespaceWriters(env.NAMESPACE_WRITERS),
+      namespaceWriters: parseGrants(env.NAMESPACE_WRITERS),
+      spacePolicyWriters: parseGrants(env.SPACE_POLICY_WRITERS),
       notify: dispatcher.notify,
       pushChange: dispatcher.pushChange,
       webhookDispatcher,

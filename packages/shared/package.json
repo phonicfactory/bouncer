@@ -1,6 +1,6 @@
 {
   "name": "@phonicfactory/bouncer-shared",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Centralized NSIDs, Zod schemas, and pure policy evaluators for Bouncer — zero-PII AT Protocol access policy and space vitality broker.",
   "license": "MIT",
   "repository": {
