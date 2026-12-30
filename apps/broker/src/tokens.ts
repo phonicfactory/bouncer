@@ -1,4 +1,4 @@
-import { toBase64Url } from '@bbthorson/bouncer-shared';
+import { toBase64Url } from '@phonicfactory/bouncer-shared';
 
 /** 32 random bytes, base64url. */
 export function newToken(): string {

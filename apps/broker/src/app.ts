@@ -34,7 +34,7 @@ import {
   UnregisterWebhookWatchSchema,
   UnwatchSpacesSchema,
   type WebhookEventPayload,
-} from '@bbthorson/bouncer-shared';
+} from '@phonicfactory/bouncer-shared';
 import { type Context, Hono } from 'hono';
 import { z } from 'zod';
 import { fallbackPage } from './fallback-page';

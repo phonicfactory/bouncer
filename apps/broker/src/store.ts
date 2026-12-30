@@ -10,7 +10,7 @@ import {
   type SpacePolicy,
   type StoredSpacePolicy,
   type WebhookWatchSummary,
-} from '@bbthorson/bouncer-shared';
+} from '@phonicfactory/bouncer-shared';
 
 export interface PendingRequest {
   id: string;

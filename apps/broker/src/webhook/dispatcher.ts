@@ -1,4 +1,4 @@
-import type { WebhookEventPayload } from '@bbthorson/bouncer-shared';
+import type { WebhookEventPayload } from '@phonicfactory/bouncer-shared';
 import type { BouncerStore, WebhookWatch } from '../store';
 
 export const BASE_WEBHOOK_BACKOFF_MS = 30_000;

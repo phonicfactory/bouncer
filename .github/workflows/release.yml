@@ -1,8 +1,8 @@
 name: Release
 
 # Publishes Bouncer's public npm packages via GitHub OIDC Trusted Publishing:
-#   - @bbthorson/bouncer-shared  (tag: shared-v<version>)
-#   - @bbthorson/bouncer-client  (tag: client-v<version>)
+#   - @phonicfactory/bouncer-shared  (tag: shared-v<version>)
+#   - @phonicfactory/bouncer-client  (tag: client-v<version>)
 #
 # To cut a release:
 #   1. Bump `version` in the package's package.json and land it on main.
@@ -16,7 +16,7 @@ name: Release
 #   1. Run `npm publish -w <pkg> --access public` once from a logged-in shell
 #      (Trusted Publishing cannot create a brand-new npm package name).
 #   2. On npmjs.com -> package -> Settings -> Trusted Publisher -> GitHub Actions:
-#        Repository:    bbthorson/bouncer
+#        Repository:    phonicfactory/bouncer
 #        Workflow file: release.yml
 #   3. Every subsequent release goes through this workflow with no stored NPM_TOKEN.
 
