@@ -14,14 +14,14 @@
     {
       "binding": "DB",
       "database_name": "bouncer",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "47ed8633-4328-4795-85d0-b51ed0042ac1",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
     // Env-driven so Bouncer can start on *.workers.dev and move to a custom domain later.
-    "PUBLIC_BASE_URL": "https://bouncer.example.workers.dev",
-    "BROKER_DID": "did:web:bouncer.example.workers.dev",
+    "PUBLIC_BASE_URL": "https://bouncer.bbthorson.workers.dev",
+    "BROKER_DID": "did:web:bouncer.bbthorson.workers.dev",
     // Comma-separated app DIDs allowed on the app-to-service plane. Empty = fail closed.
     "ALLOWED_CALLER_DIDS": "",
     // JSON map of app DID -> exclusive list namespace (e.g. {"did:web:kinship.app":"kinship"}).

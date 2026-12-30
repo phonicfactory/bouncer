@@ -1,0 +1,130 @@
+name: Release
+
+# Publishes Bouncer's public npm packages via GitHub OIDC Trusted Publishing:
+#   - @bbthorson/bouncer-shared  (tag: shared-v<version>)
+#   - @bbthorson/bouncer-client  (tag: client-v<version>)
+#
+# To cut a release:
+#   1. Bump `version` in the package's package.json and land it on main.
+#   2. Push the matching tag:
+#        git tag shared-v0.1.0 && git push origin shared-v0.1.0
+#        git tag client-v0.1.0 && git push origin client-v0.1.0
+#
+# A manual run (workflow_dispatch) validates and packs without publishing.
+#
+# One-time setup for each new package name:
+#   1. Run `npm publish -w <pkg> --access public` once from a logged-in shell
+#      (Trusted Publishing cannot create a brand-new npm package name).
+#   2. On npmjs.com -> package -> Settings -> Trusted Publisher -> GitHub Actions:
+#        Repository:    bbthorson/bouncer
+#        Workflow file: release.yml
+#   3. Every subsequent release goes through this workflow with no stored NPM_TOKEN.
+
+on:
+  push:
+    tags:
+      - 'shared-v*'
+      - 'client-v*'
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Which package to validate'
+        type: choice
+        options:
+          - shared
+          - client
+        default: shared
+      dry_run:
+        description: 'Run every check and pack the tarball, but do not publish'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm OIDC Trusted Publishing
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: Resolve target package
+        id: pkg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TARGET="${{ inputs.package }}"
+          else
+            case "$GITHUB_REF_NAME" in
+              shared-v*) TARGET="shared" ;;
+              client-v*) TARGET="client" ;;
+              *)
+                echo "::error::Unrecognized release tag prefix: $GITHUB_REF_NAME"
+                exit 1
+                ;;
+            esac
+          fi
+          case "$TARGET" in
+            shared) DIR="packages/shared"; PREFIX="shared-v" ;;
+            client) DIR="packages/client"; PREFIX="client-v" ;;
+            *)
+              echo "::error::Unknown package target: $TARGET"
+              exit 1
+              ;;
+          esac
+          NAME="$(node -p "require('./${DIR}/package.json').name")"
+          VERSION="$(node -p "require('./${DIR}/package.json').version")"
+          echo "dir=${DIR}" >> "$GITHUB_OUTPUT"
+          echo "prefix=${PREFIX}" >> "$GITHUB_OUTPUT"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Assert tag matches package version
+        if: github.ref_type == 'tag'
+        run: |
+          EXPECTED="${{ steps.pkg.outputs.prefix }}${{ steps.pkg.outputs.version }}"
+          if [ "$EXPECTED" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match ${{ steps.pkg.outputs.name }} version ${{ steps.pkg.outputs.version }} (expected $EXPECTED)."
+            exit 1
+          fi
+
+      - name: Assert version is not already published
+        run: |
+          PKG="${{ steps.pkg.outputs.name }}@${{ steps.pkg.outputs.version }}"
+          if npm view "$PKG" version >/dev/null 2>&1; then
+            if [ "${{ github.ref_type }}" = "tag" ]; then
+              echo "::error::$PKG is already on npm. Versions are immutable: bump the version."
+              exit 1
+            fi
+            echo "::warning::$PKG is already on npm. A real release would stop here."
+          else
+            echo "$PKG is unclaimed."
+          fi
+
+      - name: Pack (manual runs)
+        if: github.ref_type != 'tag' || inputs.dry_run == true
+        run: npm pack -w "${{ steps.pkg.outputs.name }}" --dry-run
+
+      - name: Publish to npm
+        if: github.ref_type == 'tag' && inputs.dry_run != true
+        run: |
+          VERSION="${{ steps.pkg.outputs.version }}"
+          case "$VERSION" in
+            *-*) npm publish -w "${{ steps.pkg.outputs.name }}" --access public --tag next ;;
+            *)   npm publish -w "${{ steps.pkg.outputs.name }}" --access public ;;
+          esac
