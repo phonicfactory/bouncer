@@ -1,0 +1,50 @@
+{
+  "name": "@bbthorson/bouncer-client",
+  "version": "0.1.0",
+  "description": "Typed, framework-free XRPC client for Bouncer with atproto-proxy, direct getServiceAuth, and server service-auth transports.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bbthorson/bouncer.git",
+    "directory": "packages/client"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.cts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsdown",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tsdown.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@bbthorson/bouncer-shared": "^0.1.0"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.13",
+    "typescript": "^5.7.2",
+    "zod": "^4.0.0"
+  }
+}

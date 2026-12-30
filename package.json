@@ -1,0 +1,25 @@
+{
+  "name": "bouncer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zero-PII AT Protocol access policy, namespaced DID lists, and space vitality broker.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm run build -w @bbthorson/bouncer-shared && npm run build -w @bbthorson/bouncer-client",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "dev:broker": "npm run dev -w @bouncer/broker"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.11"
+  }
+}
