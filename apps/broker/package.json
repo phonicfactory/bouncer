@@ -12,13 +12,13 @@
   "dependencies": {
     "@phonicfactory/atproto-cf-auth": "^0.10.0",
     "@phonicfactory/bouncer-shared": "*",
-    "hono": "^4.13.16",
+    "hono": "^5.0.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20251101.0",
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^22.0.0",
     "typescript": "^5.7.2",
-    "wrangler": "4.149.0"
+    "wrangler": "4.177.0"
   }
 }
