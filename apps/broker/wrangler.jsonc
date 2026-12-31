@@ -4,6 +4,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-10-13",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "routes": [{ "pattern": "bouncer.phonicfactory.com", "custom_domain": true }],
   "observability": {
     "enabled": true,
     "traces": {
@@ -19,11 +21,12 @@
     }
   ],
   "vars": {
-    // Env-driven so Bouncer can start on *.workers.dev and move to a custom domain later.
-    "PUBLIC_BASE_URL": "https://bouncer.bbthorson.workers.dev",
-    "BROKER_DID": "did:web:bouncer.bbthorson.workers.dev",
+    // This address is also the service's identity (did:web), and other apps store it.
+    // Changing it means updating every caller.
+    "PUBLIC_BASE_URL": "https://bouncer.phonicfactory.com",
+    "BROKER_DID": "did:web:bouncer.phonicfactory.com",
     // Comma-separated app DIDs allowed on the app-to-service plane. Empty = fail closed.
-    "ALLOWED_CALLER_DIDS": "did:web:switchboard.bbthorson.workers.dev",
+    "ALLOWED_CALLER_DIDS": "did:web:switchboard.phonicfactory.com",
     // JSON map of app DID -> exclusive list namespace (e.g. {"did:web:kinship.app":"kinship"}).
     "NAMESPACE_WRITERS": "{}",
     // JSON map of app DID -> the space type prefix whose policies it may set in anyone's account.
