@@ -56,6 +56,12 @@ const jsonReq = (method: string, body: unknown, did?: string) => ({
 });
 
 describe('Bouncer app', () => {
+  it('sends the bare address to its docs page', async () => {
+    const res = await makeApp().app.request('/');
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('https://phonicfactory.com/parts/bouncer/');
+  });
+
   it('serves health and neutral did.json', async () => {
     const { app } = makeApp();
     expect((await app.request('/health')).status).toBe(200);

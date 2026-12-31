@@ -47,4 +47,4 @@ npm test
 
 ## Configuration
 
-`PUBLIC_BASE_URL` and `BROKER_DID` are runtime environment variables in `apps/broker/wrangler.jsonc`, so Bouncer can deploy initially on `*.workers.dev` and move behind a custom subdomain later with zero code changes.
+`PUBLIC_BASE_URL` and `BROKER_DID` are runtime environment variables in `apps/broker/wrangler.jsonc`, currently `https://bouncer.phonicfactory.com`. The address is also Bouncer's identity (`did:web`), and apps store it in their spaces, so changing it means updating every caller.

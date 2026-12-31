@@ -149,6 +149,9 @@ export function createApp(deps: AppDeps) {
     return prefix !== undefined && (space.type === prefix || space.type.startsWith(`${prefix}.`));
   };
 
+  // Someone opening the bare address in a browser gets the docs.
+  app.get('/', (c) => c.redirect('https://phonicfactory.com/parts/bouncer/'));
+
   app.get('/health', (c) => ok(c, { ok: true }));
 
   app.get('/.well-known/did.json', (c) => {
