@@ -12,7 +12,7 @@
   "dependencies": {
     "@phonicfactory/atproto-cf-auth": "^0.10.0",
     "@phonicfactory/bouncer-shared": "*",
-    "hono": "^4.13.16",
+    "hono": "^5.0.5",
     "zod": "^4.0.0"
   },
   "devDependencies": {
